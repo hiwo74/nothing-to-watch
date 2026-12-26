@@ -12,12 +12,17 @@ const PARALLEL = 8
 const range = (n, path) => Array.from({ length: n }, (_, i) => path(i))
 const files = [
   ...range(241, (i) => `json/${i}.json`),
-  // dds: desktop GPUs. ktx: phones, without the large high-detail set.
+  // dds: desktop GPUs. ktx: phones and tablets. A full second high-detail set
+  // would exceed the 1 GB limit of GitHub Pages, so ktx has the first 120 of 241.
   'media/low/dds/0.dds',
   'media/low/ktx/0.ktx',
   ...range(10, (i) => `media/mid/dds/${i}.dds`),
   ...range(10, (i) => `media/mid/ktx/${i}.ktx`),
   ...range(241, (i) => `media/high/dds/${i}.dds`),
+  // The source has no ktx 47.
+  ...range(120, (i) => `media/high/ktx/${i}.ktx`).filter(
+    (file) => !file.endsWith('/47.ktx'),
+  ),
 ]
 
 const queue = [...files]

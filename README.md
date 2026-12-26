@@ -17,7 +17,7 @@ Every push to `main` publishes the site to GitHub Pages.
 
 - The collection has 52,056 different films. Larger grids repeat it.
 - The sharp version of a focused poster loads from TMDB, so it needs internet.
-- 200k and 500k need WebGPU.
+- 200k and 500k need WebGPU. Phones start with a lighter 10k grid.
 
 ## Licences
 

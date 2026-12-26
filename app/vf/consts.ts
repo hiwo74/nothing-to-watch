@@ -44,6 +44,7 @@ export function supportsMesh(preset?: VOROFORCE_PRESET) {
 }
 
 export enum CELL_LIMIT {
+  phone = 10000,
   lg = 100000,
   xl = 200000,
   xxl = 500000,

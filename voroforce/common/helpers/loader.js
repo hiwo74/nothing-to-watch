@@ -54,6 +54,18 @@ export class Loader extends CustomEventTarget {
   }
 
   async loadMediaLayer(versionIndex, layerIndex, onLoad) {
+    try {
+      await this.fetchMediaLayer(versionIndex, layerIndex, onLoad)
+    } catch (error) {
+      // Carry on with lower detail. Startup must not wait for a missing file.
+      console.warn('Poster layer unavailable', versionIndex, layerIndex, error)
+      this.loadingMediaLayers--
+      onLoad?.()
+      this.checkFinish()
+    }
+  }
+
+  async fetchMediaLayer(versionIndex, layerIndex, onLoad) {
     if (
       this.sharedLoadedMediaVersionLayersData[versionIndex].data[layerIndex] !==
       0
@@ -87,6 +99,12 @@ export class Loader extends CustomEventTarget {
     const isDds = ext === 'dds'
     const isKtx = ext === 'ktx'
 
+    const fetchLayer = async () => {
+      const response = await fetch(src)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      return response.arrayBuffer()
+    }
+
     if (isDds) {
       // DDS File format constants
       const MAGIC = 0x20534444
@@ -95,8 +113,7 @@ export class Loader extends CustomEventTarget {
       // DXT compression formats
       const FOURCC_DXT1 = 0x31545844
 
-      const response = await fetch(src)
-      const arrayBuffer = await response.arrayBuffer()
+      const arrayBuffer = await fetchLayer()
       const header = new Int32Array(arrayBuffer, 0, 31)
 
       // Verify magic number
@@ -128,8 +145,7 @@ export class Loader extends CustomEventTarget {
 
       bytes = new Uint8Array(arrayBuffer, 128, size) // 128 is size of DDS header
     } else if (isKtx) {
-      const response = await fetch(src)
-      const arrayBuffer = await response.arrayBuffer()
+      const arrayBuffer = await fetchLayer()
 
       const idCheck = [
         0xab, 0x4b, 0x54, 0x58, 0x20, 0x31, 0x31, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a,
@@ -137,7 +153,7 @@ export class Loader extends CustomEventTarget {
       const id = new Uint8Array(arrayBuffer, 0, 12)
       for (let i = 0; i < id.length; i++)
         if (id[i] !== idCheck[i])
-          return console.error('File missing KTX identifier')
+          throw new Error('File missing KTX identifier')
 
       const size = Uint32Array.BYTES_PER_ELEMENT
       const head = new DataView(arrayBuffer, 12, 13 * size)

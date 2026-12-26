@@ -53,7 +53,7 @@ const controlsConfig = Object.assign(
 )
 
 export default {
-  cells: CELL_LIMIT.lg,
+  cells: CELL_LIMIT.phone,
   multiThreading: {
     enabled: false, // TODO headers seem to be in order (SharedArrayBuffer exists) but black screen, used to work, needs triage (it works in local network though?!?)
     renderInParallel: true,

@@ -6,13 +6,13 @@ import {
   updatePersistentSetting,
 } from '../utils/settings'
 import type {
-  CELL_LIMIT,
   ConfigUniforms,
   PerformanceMonitorApi,
   UserConfig,
   VoroforceInstance,
 } from '../vf'
 import {
+  CELL_LIMIT,
   DEFAULT_CELL_LIMIT,
   DEFAULT_VOROFORCE_MODE,
   type Engine,
@@ -66,6 +66,7 @@ export const createEngineSlice: StateCreator<
 > = (set, get) => {
   const persistentSettings = getPersistentSettings()
   const ua = new UAParser()
+  const phone = ua.getDevice().type === 'mobile'
 
   return {
     ua,
@@ -97,10 +98,7 @@ export const createEngineSlice: StateCreator<
       set({ voroforceDevSceneEnabled })
     },
     // Phones get larger posters and touch-friendly motion.
-    preset:
-      ua.getDevice().type === 'mobile'
-        ? VOROFORCE_PRESET.mobile
-        : VOROFORCE_PRESET.minimal,
+    preset: phone ? VOROFORCE_PRESET.mobile : VOROFORCE_PRESET.minimal,
     setPreset: (preset: VOROFORCE_PRESET) => {
       updatePersistentSetting('preset', preset)
       set({ preset })
@@ -121,7 +119,9 @@ export const createEngineSlice: StateCreator<
       updatePersistentSetting('meshRounding', meshRounding)
       set({ meshRounding })
     },
-    cellLimit: persistentSettings.cellLimit ?? DEFAULT_CELL_LIMIT,
+    cellLimit: 
+      persistentSettings.cellLimit ??
+      (phone ? CELL_LIMIT.phone : DEFAULT_CELL_LIMIT),
     setCellLimit: (cellLimit: CELL_LIMIT) => {
       updatePersistentSetting('cellLimit', cellLimit)
       set({ cellLimit })
