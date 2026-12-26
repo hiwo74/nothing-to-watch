@@ -72,6 +72,10 @@ export class Loader extends CustomEventTarget {
     )
       return
 
+    // Mark it before any await, so repeated requests do not load it again.
+    this.loadingMediaLayers++
+    this.sharedLoadedMediaVersionLayersData[versionIndex].data[layerIndex] = 1
+
     const baseUrl = this.config.baseUrl
     const config = this.config.versions[versionIndex]
     const ext =
@@ -88,10 +92,11 @@ export class Loader extends CustomEventTarget {
         .replaceAll('{EXT}', ext)}`
     }
 
-    if (!src) return
-
-    this.loadingMediaLayers++
-    this.sharedLoadedMediaVersionLayersData[versionIndex].data[layerIndex] = 1
+    if (!src) {
+      this.loadingMediaLayers--
+      this.checkFinish()
+      return
+    }
 
     let bytes
     const type = config.type ?? 'compressed-grid'

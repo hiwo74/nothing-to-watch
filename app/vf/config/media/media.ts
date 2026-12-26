@@ -14,7 +14,7 @@ const loadPosterPaths = async (batch: number) => {
 }
 
 // The sharpest posters come straight from TMDB instead of a local copy.
-const getPosterUrl = async (id: number) => {
+const getPosterUrl = async (id: number, baseUrl: string) => {
   const batch = Math.floor(id / FILMS_PER_BATCH)
   let paths = posterPaths.get(batch)
   if (!paths) {
@@ -23,7 +23,7 @@ const getPosterUrl = async (id: number) => {
     paths.catch(() => posterPaths.delete(batch))
   }
   const path = (await paths)[id % FILMS_PER_BATCH]
-  return path ? config.tilePosterBaseUrl + path : undefined
+  return path ? baseUrl + path : undefined
 }
 
 const mediaConfig = {
@@ -77,8 +77,29 @@ export const uncompressedSingleMediaVersionConfig = {
   layers: FILM_COUNT,
   virtualLayers: 50,
   layerIndexStart: 0,
-  layerSrcFormat: getPosterUrl,
+  layerSrcFormat: (id: number) => getPosterUrl(id, config.tilePosterBaseUrl),
   type: 'uncompressed-single',
+}
+
+// The WebGL cache holds 54 posters here instead of 2700, about 60 MB.
+export const phoneMediaConfig = {
+  ...mediaConfig,
+  compressionFormat: 'ktx',
+  versions: [
+    ...mediaConfig.versions,
+    {
+      ...uncompressedSingleMediaVersionConfig,
+      virtualCols: 3,
+      virtualRows: 3,
+      tileWidth: 440,
+      tileHeight: 660,
+      width: 1320,
+      height: 1980,
+      virtualLayers: 6,
+      layerSrcFormat: (id: number) =>
+        getPosterUrl(id, config.phoneTilePosterBaseUrl),
+    },
+  ],
 }
 
 export const mediaConfigWithUncompressedSingleVersion = {

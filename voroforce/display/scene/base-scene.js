@@ -365,7 +365,11 @@ export default class BaseScene {
           )
         } else {
           // TODO hardcoded to single version
-          this.virtualMediaGridTextures[0].prepareLayerUpdate(layerIndex, bytes)
+          const evicted = this.virtualMediaGridTextures[0].prepareLayerUpdate(
+            layerIndex,
+            bytes,
+          )
+          if (evicted !== undefined) this.evictPoster(versionIndex, evicted)
         }
       },
     )
@@ -378,6 +382,39 @@ export default class BaseScene {
         this.loader.preloadFirstMediaLayerAllGridVersions()
         break
     }
+  }
+
+  // Another poster now occupies the slot. Fall back to the best loaded atlas
+  // so the old cells cannot show it. Cells outside the lens keep their last
+  // target, so clear it or they would reload the poster in a loop.
+  evictPoster(versionIndex, id) {
+    const loaded = this.loader.sharedLoadedMediaVersionLayersData
+    // Neither missing (0) nor ready (2): wait before allowing a new request,
+    // in case two visible posters share a slot.
+    const { data } = loaded[versionIndex]
+    data[id] = 3
+    setTimeout(() => {
+      if (data[id] === 3) data[id] = 0
+    }, 1000)
+    const { versions } = this.globalConfig.media
+    let fallback = versionIndex - 1
+    for (; fallback > 0; fallback--) {
+      const { cols, rows, layers } = versions[fallback]
+      const layer = Math.floor(id / (cols * rows)) % layers
+      if (loaded[fallback].data[layer] === 2) break
+    }
+    let changed = false
+    for (let i = 0; i < this.cells.length; i++) {
+      const cell = this.cells[i]
+      if (cell.id !== id) continue
+      if (cell.targetMediaVersion === versionIndex)
+        cell.targetMediaVersion = fallback
+      if (cell.mediaVersion !== versionIndex) continue
+      cell.mediaVersion = fallback
+      changed = true
+    }
+    if (changed)
+      Atomics.add(this.store.get('sharedMediaVersionRevision'), 0, 1)
   }
 
   updateMedia() {

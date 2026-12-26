@@ -64,6 +64,7 @@ export class VirtualMediaGridArrayTexture extends Texture {
   }
 
   pendingLayerUpdates = []
+  owners = new Map()
 
   update(textureUnit = 0) {
     // Make sure that texture is bound to its texture unit
@@ -166,10 +167,15 @@ export class VirtualMediaGridArrayTexture extends Texture {
     this.pendingLayerUpdates = []
   }
 
+  // Returns the poster that loses its place, if any.
   prepareLayerUpdate(index, bytes) {
     this.pendingLayerUpdates.push({
       index,
       bytes,
     })
+    const slot = index % (this.layerCapacity * this.length)
+    const previous = this.owners.get(slot)
+    this.owners.set(slot, index)
+    return previous === index ? undefined : previous
   }
 }

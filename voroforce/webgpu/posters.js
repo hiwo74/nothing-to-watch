@@ -58,7 +58,8 @@ export class Posters {
     this.frame = 0
     this.single = this.config.media.versions[3]
     this.minimal = this.config.display?.renderer?.preset === 'minimal'
-    const layers = depth ? 5 : this.minimal ? 9 : 1
+    this.phone = this.config.display?.renderer?.preset === 'mobile'
+    const layers = depth ? 5 : this.minimal || this.phone ? 9 : 1
     this.detailIds = new Int32Array(this.single ? layers : 1).fill(-1)
     this.extraDetailIds = this.detailIds.subarray(1)
     this.detail = device.createTexture({
@@ -230,6 +231,7 @@ export class Posters {
 
   // Minimal exposes the full surrounding ring in Select. Keep Preview
   // downloads limited to the focus and Depth's existing four neighbors.
+  // Phones always need the ring: their few visible posters are large.
   detailTargets() {
     const i = this.cells.focusedIndex
     const targets = [this.cells.focused.id]
@@ -245,7 +247,7 @@ export class Posters {
     if (right) targets.push(this.cells[i + 1]?.id)
     for (const row of [i - cols, i + cols]) {
       targets.push(this.cells[row]?.id)
-      if (this.minimal) {
+      if (this.minimal || this.phone) {
         if (left) targets.push(this.cells[row - 1]?.id)
         if (right) targets.push(this.cells[row + 1]?.id)
       }
@@ -292,7 +294,8 @@ export class Posters {
       this.frame++ % 6 === 0 && this.staging.mapState === 'unmapped'
     if (this.feedback) encoder.clearBuffer(this.wanted)
     const id = this.cells.focused?.id
-    const selected = this.minimal && this.cells.selectedIndex != null
+    const selected =
+      (this.minimal || this.phone) && this.cells.selectedIndex != null
     if (
       id !== this.lastFocus ||
       this.cells.focusedIndex !== this.lastIndex ||

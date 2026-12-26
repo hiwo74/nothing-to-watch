@@ -1,3 +1,4 @@
+import { phoneMediaConfig } from '../config/media'
 import { CELL_LIMIT, VOROFORCE_MODE } from '../consts'
 import type { VoroforceInstance } from '../types'
 
@@ -52,14 +53,26 @@ const controlsConfig = Object.assign(
   defaultControlsConfig,
 )
 
+// WebGL: also load the sharpest posters for the eight films around the focus.
+const sharpNeighbors = {
+  forces: {
+    requestMediaVersions: {
+      v3ColLevelAdjacencyThreshold: 1,
+      v3RowLevelAdjacencyThreshold: 1,
+    },
+  },
+}
+
 export default {
   cells: CELL_LIMIT.phone,
   multiThreading: {
     enabled: false, // TODO headers seem to be in order (SharedArrayBuffer exists) but black screen, used to work, needs triage (it works in local network though?!?)
     renderInParallel: true,
   },
-  media: {
-    compressionFormat: 'ktx',
+  media: phoneMediaConfig,
+  simulation: {
+    steps: { force: sharpNeighbors },
+    forceStepModeConfigs: { [VOROFORCE_MODE.preview]: sharpNeighbors },
   },
   controls: controlsConfig,
   display: {
