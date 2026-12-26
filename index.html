@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>There's nothing to watch</title>
+    <meta name="description" content="Discover movies through an interactive visualization. Explore over 50,000 films in a unique force-directed voronoi diagram interface." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Nothing to Watch" />
+  </head>
+  <body class="bg-background">
+    <div id="root"></div>
+    <div
+      id="voroforce"
+      class="pointer-events-auto fixed inset-x-0 top-0 h-dvh w-screen"
+    >
+      <canvas class="h-full w-full pointer-events-none"></canvas>
+    </div>
+    <script type="module" src="/app/main.tsx"></script>
+  </body>
+</html>
