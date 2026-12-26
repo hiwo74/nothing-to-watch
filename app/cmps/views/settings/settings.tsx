@@ -45,27 +45,6 @@ export const Settings = () => {
           Close
         </Button>
       </footer>
-      <p className='px-4 pb-4 text-muted-foreground text-xxs md:px-6'>
-        Film data:{' '}
-        <a
-          href='https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies/data'
-          target='_blank'
-          rel='noreferrer'
-          className='underline'
-        >
-          TMDB Movies Dataset
-        </a>{' '}
-        (ODC-By). Based on{' '}
-        <a
-          href='https://github.com/gnovotny/nothing-to-watch'
-          target='_blank'
-          rel='noreferrer'
-          className='underline'
-        >
-          nothing-to-watch
-        </a>
-        .
-      </p>
     </>
   )
 }

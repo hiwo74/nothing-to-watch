@@ -24,4 +24,4 @@ Every push to `main` publishes the site to GitHub Pages.
 Code is MIT. Shaders are CC BY-NC-SA 3.0, so this can't be used commercially.
 Film data is ODC-By 1.0, from Kaggle's
 [TMDB Movies Dataset](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies/data).
-The credit is in the settings panel. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE).
